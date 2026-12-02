@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLG 夺冠之路 · 英雄联盟 S16 数据可视化</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#111827; --ink2:#6b7280;
+    --line:#e5e7eb; --blue:#1e3a8a; --blue2:#3b82f6; --gold:#c8962c;
+    --blg:#e4002b; --gen:#0f4c81; --t1:#d4a017;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    background:linear-gradient(135deg,#0b1220 0%,#132a52 55%,#1e3a8a 100%);
+    color:#fff; padding:44px 28px 40px; position:relative; overflow:hidden;
+  }
+  header::after{
+    content:""; position:absolute; right:-80px; top:-80px; width:320px; height:320px;
+    border-radius:50%; background:radial-gradient(circle,rgba(200,150,44,.35),transparent 65%);
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  header h1{margin:0 0 10px;font-size:30px;letter-spacing:.5px;font-weight:700}
+  header p{margin:0;color:#afc0dd;font-size:14.5px;line-height:1.75;max-width:760px}
+  .kpis{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .kpi{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+       border-radius:12px;padding:12px 16px;min-width:132px}
+  .kpi b{display:block;font-size:22px;color:#fff;line-height:1.2}
+  .kpi span{font-size:12px;color:#9fb2d0}
+  main{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px 22px 16px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -18px rgba(16,24,40,.25);
+    grid-column:span 12; position:relative;
+  }
+  .card.half{grid-column:span 6}
+  @media (max-width:900px){ .card.half{grid-column:span 12} }
+  .card h2{margin:0 0 4px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:9px}
+  .card h2 em{font-style:normal;font-size:11px;font-weight:600;color:#fff;background:var(--blue);
+    border-radius:6px;padding:2px 7px;letter-spacing:.4px}
+  .sub{margin:0 0 14px;font-size:12.5px;color:var(--ink2);line-height:1.6}
+  .note{margin:10px 0 0;font-size:12.5px;color:#374151;line-height:1.75;
+        background:#f8fafc;border-left:3px solid var(--gold);padding:9px 12px;border-radius:0 8px 8px 0}
+  .note b{color:var(--ink)}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  text{font-family:inherit}
+  #tip{
+    position:fixed;pointer-events:none;z-index:99;background:#0f172a;color:#fff;
+    font-size:12px;line-height:1.6;padding:8px 10px;border-radius:8px;opacity:0;
+    transition:opacity .12s;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:2px 0 10px;font-size:12.5px;color:#374151}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .chip{
+    font-size:12.5px;border:1px solid var(--line);background:#fff;color:#374151;
+    border-radius:999px;padding:5px 12px;cursor:pointer;transition:.15s;user-select:none;
+  }
+  .chip:hover{border-color:#9ca3af}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .mini{margin-top:6px;border-top:1px dashed var(--line);padding-top:8px}
+  .mini-t{font-size:11px;color:#9ca3af;margin-bottom:2px}
+  footer{max-width:1180px;margin:0 auto;padding:0 20px 50px;color:#6b7280;font-size:12px;line-height:1.9}
+  footer a{color:#2563eb;text-decoration:none}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+
+<header>
+  <div class="wrap">
+    <h1>BLG 夺冠之路：赔率、BP 与赛区球风</h1>
+    <p>2026 英雄联盟全球总决赛（S16）· 数据来自 ChainCC 开放数据（CC BY 4.0，2026 赛季 9,936 局）与公开报道。
+       七张图回答六个问题：市场怎么看走眼、各赛区抢什么英雄、谁的打法更像谁（六年间怎么合流）、世界赛三年谁上位、哪个先手目标最值钱、一个版本能把英雄抬多高又摔多狠。</p>
+    <div class="kpis">
+      <div class="kpi"><b>13.1% → 100%</b><span>BLG 赛前夺冠概率 → 实际夺冠</span></div>
+      <div class="kpi"><b>3:1</b><span>决赛击败 GEN（先丢一局）</span></div>
+      <div class="kpi"><b>7 大联赛</b><span>+ 世界赛 BP 数据</span></div>
+      <div class="kpi"><b>103,219 局</b><span>13 个赛季逐局记录（2014–2026）</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="grid">
+
+  <!-- 图1 赔率 -->
+  <section class="card">
+    <h2><em>图 1</em>赔率市场是怎么一步步看走眼的</h2>
+    <p class="sub">纵轴＝夺冠概率（已去掉博彩公司抽水）。三条线是三家热门，越往上说明市场越看好。</p>
+    <div class="legend" id="lg1"></div>
+    <svg id="odds" viewBox="0 0 860 360" role="img" aria-label="BLG/GEN/T1 夺冠概率变化"></svg>
+    <p class="note"><b>怎么读：</b>BLG 赛前只有 13.1%（并列第三），八强前 15%，直到决赛前才被追到 39.2%——
+      仍然不被看好，然后 3:1 赢了。<b>市场的最大误判发生在瑞士轮 2-2 之后</b>：把“差点淘汰”当成了“实力不行”。</p>
+  </section>
+
+  <!-- 图2 热力矩阵 -->
+  <section class="card">
+    <h2><em>图 2</em>同一个英雄，各赛区抢的程度差多少</h2>
+    <p class="sub">颜色越深＝优先级越高（一阶段被 ban 或前 6 手被选中的比例）。空白＝没进该赛区前 15 名，不是 0。</p>
+    <div class="legend" id="lg2"></div>
+    <svg id="heat" viewBox="0 0 900 496" role="img" aria-label="九赛区 BP 优先级热力图"></svg>
+    <p class="note"><b>怎么读：</b>奥莉安娜在 LPL/LCK/LEC/VCS 都是第一（68–79%），但在世界赛只有 35.7%；
+      反过来 魔腾 在联赛只有 47–65%，到世界赛飙到 <b>87.8%</b>。
+      <b>联赛的版本答案 ≠ 世界赛的版本答案。</b></p>
+  </section>
+
+  <!-- 图3 赛区打法雷达 -->
+  <section class="card half">
+    <h2><em>图 3</em>赛区打法指纹：谁更能打，谁更能拖</h2>
+    <p class="sub">六个方向全部来自逐局数据的绝对指标（不再用 BP 偏好代替）。点赛季换年份，点赛区做对比（最多 4 个）；虚线灰圈是当年各赛区平均值。</p>
+    <div class="chips" id="ryear"></div>
+    <div class="chips" id="chips"></div>
+    <svg id="radar" viewBox="0 0 460 420" role="img" aria-label="赛区打法六维雷达图"></svg>
+    <p class="note"><b>怎么读：</b>2026 年 VCS 分均击杀 0.59、分均伤害 2941 全场最高，最暴力；LEC 场均 33.6 分钟、2.43 条小龙，最能拖。
+      LPL 与 LCK 的形状在 2026 年几乎重合，但 2020 年是另一回事：LPL 分均击杀 0.41 vs LCK 0.36，
+      <b>分均视野却只有 6.45 vs 7.93</b>，典型的「用视野换人头」。
+      六年之后 LPL 视野涨到 10.19（反超 LCK 的 10.06），击杀优势也被抹平——<b>「LPL 打架、LCK 运营」是 2020 年的结论，2026 年已经不成立。</b>
+      逐年变化见<a href="#trend">图 6</a>。</p>
+  </section>
+
+  <!-- 图4 年限迁移 -->
+  <section class="card half">
+    <h2><em>图 4</em>世界赛三年：谁上位，谁消失</h2>
+    <p class="sub">每年世界赛的英雄优先级（0–100）。线只连“至少两年进榜”的英雄，鼠标悬停看胜率。</p>
+    <svg id="slope" viewBox="0 0 460 430" role="img" aria-label="世界赛 2024-2026 英雄优先级变化"></svg>
+    <p class="note"><b>怎么读：</b>兰博三年优先级 42.5 → 28.6 → 25.5，胜率 <b>55.9% → 47.6% → 23.1%</b>，
+      是数据里最惨的一条线；魔腾反过来从 22.6% 直接跳到 87.8%。
+      <b>世界赛的“版本答案”寿命只有一届。</b></p>
+  </section>
+
+  <!-- 图5 先手资源价值 -->
+  <section class="card">
+    <h2><em>图 5</em>先手资源到底值多少胜率</h2>
+    <p class="sub">拿到「第一个」某个目标之后，最终赢下这局的概率。柱子从 50%（五五开）起画，柱越长越值钱；底部点年份可叠加对比，点「S 赛」只看世界赛。样本为 2014–2026 全部联赛逐局记录。</p>
+    <div class="chips" id="oyears"></div>
+    <div class="chips" id="oscope"></div>
+    <svg id="obj" viewBox="0 0 1160 420" role="img" aria-label="一血、一塔、首龙、首先锋、首大龙与最终胜率的关系"></svg>
+    <p class="note"><b>怎么读：</b>以 2026 赛季为例，<b>首大龙 85.0%（+35pp）</b>是真正的分水岭，一塔 71.3%（+21pp）次之，
+      首先锋 67.4%、首龙 61.6%，而最热血的<b>一血只有 59.2%，五个里垫底</b>——比先推一座塔差了整整 12 个百分点。
+      把年份点亮还能看趋势：一血的价值从 2014 年的 61.9% 一路滑到 2025 年的 57.9%，
+      而首先锋在 2024 年改版后回到 67%（上半区控图重新值钱）。<b>结论：前期资源里塔 &gt; 先锋 &gt; 龙，人头最不值钱。</b>
+      样本上万时 95% 置信区间不到 ±1.3pp，因此误差线只在小样本年份（早年、S 赛）才画。</p>
+  </section>
+<!-- 图6 六年演变 -->
+  <section class="card" id="trend">
+    <h2><em>图 6</em>六年演变：LPL 的视野是怎么追上 LCK 的</h2>
+    <p class="sub">同两个指标、同一条时间轴，只画 LPL 与 LCK。左边是「打得多不多」，右边是「看得见看不见」——两场比赛之间，这两件事最能说明打法。</p>
+    <svg id="trend6" viewBox="0 0 1160 300" role="img" aria-label="LPL 与 LCK 分均击杀、分均视野六年演变"></svg>
+    <p class="note"><b>怎么读：</b>2020 年 LPL 分均击杀 0.41、分均视野 6.45；LCK 是 0.36 和 7.93——
+      LPL 明显更爱打架，但视野比韩国少 1.5 分，等于「用视野换人头」。六年之后两条线交叉了：
+      2026 年 LPL 击杀 0.45 vs LCK 0.46，视野 10.19 vs 10.06，<b>LPL 的视野反超、击杀优势清零</b>。
+      <b>「LPL 打架、LCK 运营」是 2020 年的结论，不是 2026 年的。</b></p>
+  </section>
+
+</div>
+</main>
+
+<!-- 图7 版本维度 -->
+  <section class="card" id="patchcard">
+    <h2><em>图 7</em>版本决定一切：一个英雄，一个赛季能从 96% 跌到 5%</h2>
+    <p class="sub">左边是 LPL 2026 赛季 11 个版本里四个英雄的「一阶段优先级」（前 3 ban + 前 6 手选）；右边是同一个英雄在联赛最后一版（16.17）和 S16 世界赛的落差。</p>
+    <svg id="patch" viewBox="0 0 1160 380" role="img" aria-label="英雄优先级随版本变化与联赛世界赛对比"></svg>
+    <div class="note"><b>怎么读：</b><b>韦鲁斯</b>在 16.08 版本被抢到 96%，之后三个版本跌到 5%——它在世界赛一次都没进过前 6 手；<b>魔腾</b>反过来，赛季初几乎没人碰（1%），靠版本一路涨到 77%，到世界赛变成 87.8% 的头号答案。这说明「版本答案」的寿命只有 2–3 个版本，跨版本、跨赛区地谈「谁是最强英雄」没有意义；也解释了图 2 里为什么联赛第一到世界赛会掉到第 12。</div>
+  </section>
+
+<footer>
+  数据来源：ChainCC Open Data（<a href="https://chaincc.lol/free/data">chaincc.lol/free/data</a>，CC BY 4.0）·
+  新华网 2026-11-16 · 中国新闻网 2026-11-15 · 直播吧 2026-09-30 / 2026-11-09 · 虎扑 2026-11-15 ·
+  英雄定位来自 Riot Data Dragon。
+  <br>说明：图 1 中“八强前”为外媒评估概率，与赔率换算口径略有差异，已在原始数据中标注。
+  图 5 基于 ChainCC teams 逐局数据（2014–2026 共 206,438 行），按「本方是否拿到该首个目标」分组统计最终胜率。图 3 同样来自逐局数据（2020–2026），六轴按当年赛区做 min-max 归一化；原计划的「10 分钟经济差」因 LPL 2022–2025 该列整列为 0 不可用，改用「分均伤害」。误差线为 Wilson 95% 置信区间（半宽 &lt;2pp 时不画）。图 7 用 LPL 2026 的 11 个版本（16.01–16.17，共 686 局）与 S16 世界赛 98 局，口径同图 2 的「一阶段优先级」。
+</footer>
+
+<script>
+/* ============ 数据（由 data/*.csv 整理而来） ============ */
+const ODDS = {
+  stages: ["赛前\n9/30", "八强前\n11/3", "决赛前\n11/9", "结果\n11/14"],
+  series: [
+    { name: "BLG",  color: "#e4002b", v: [13.1, 15.0, 39.2, 100] },
+    { name: "GEN",  color: "#0f4c81", v: [24.0, 47.0, 60.8, 0] },
+    { name: "T1",   color: "#c8962c", v: [13.1, 23.0, null, null] }
+  ]
+};
+
+const LEAGUES = ["LPL","LCK","LEC","LCS","CBLOL","VCS","LCP","S16 世界赛","全球平均"];
+const HEAT = [
+  ["奥莉安娜",   78.7,76.3,68.7,58.1,54.2,74.8,60.4,35.7,65.5],
+  ["嘉文四世", 55.7,47.6,54.3,54.6,60.7,49.7,47.7,43.9,51.5],
+  ["魔腾",  47.1,48.8,37.6,61.9,59.6,58.7,65.4,87.8,49.2],
+  ["兰博",    50.3,58.8,55.1,36.9,38.9,49.7,50.5,25.5,40.4],
+  ["蔚",        47.7,48.8,54.6,43.5,40.4,41.3,29.7,73.5,40.0],
+  ["维鲁斯",     56.3,58.6,54.0,55.4,50.2,48.4,47.7,null,39.9],
+  ["瑞兹",      37.0,37.5,37.3,29.2,35.6,49.0,46.6,null,35.2],
+  ["伊泽瑞尔",    36.4,32.5,31.3,33.8,29.1,35.5,38.9,43.9,33.3],
+  ["卡西奥佩娅",37.9,39.2,32.6,45.0,36.0,36.1,29.3,57.1,31.6],
+  ["杰斯",     37.2,39.8,38.4,31.2,38.9,null,37.1,36.7,28.7],
+  ["潘森",  24.6,36.9,38.9,36.9,41.1,52.3,32.5,24.5,28.6],
+  ["卡尔玛",     34.1,41.4,null,38.8,35.3,37.4,null,null,33.0],
+  ["李青",   null,null,null,27.3,null,31.0,33.2,41.8,null],
+  ["诺提勒斯",  null,null,39.9,null,26.5,null,null,27.6,26.0],
+  ["巴德",      null,46.8,25.8,32.3,24.4,null,null,null,null],
+  ["安蓓萨",   25.5,null,null,null,26.2,27.7,28.6,null,null]
+];
+
+const RADAR = [
+  { k:"LPL",  n:"LPL 中国",  c:"#e4002b", v:[24.5, 6.6,41.3,14.9,10.0, 2.6] },
+  { k:"LCK",  n:"LCK 韩国",  c:"#0f4c81", v:[24.8, 3.5,40.5,10.0,14.5, 6.6] },
+  { k:"LEC",  n:"LEC 欧洲",  c:"#7c3aed", v:[24.9, 7.1,36.2, 9.9,16.9, 5.0] },
+  { k:"LCS",  n:"LCS 北美",  c:"#0d9488", v:[24.9, 4.3,38.2,11.1,13.9, 7.7] },
+  { k:"CBLOL",n:"CBLOL 巴西",c:"#059669", v:[25.6, 7.3,36.0,14.0, 9.9, 7.2] },
+  { k:"VCS",  n:"VCS 越南",  c:"#ea580c", v:[26.0, 3.8,37.4,18.7,11.1, 2.9] },
+  { k:"LCP",  n:"LCP 亚太",  c:"#db2777", v:[30.7, 4.1,35.1,19.5,10.6, 0.0] },
+  { k:"WLDs", n:"S16 世界赛",c:"#c8962c", v:[27.2, 7.6,30.4,19.3, 5.2,10.3] },
+  { k:"ALL",  n:"全球平均",  c:"#6b7280", v:[23.7, 7.7,40.9,11.7,10.1, 5.9] }
+];
+const AXES = ["战士","坦克","法师","刺客","射手","辅助"];
+
+const SLOPE = [
+  { n:"兰博",    c:"#e4002b", p:[42.5,28.6,25.5], w:[55.9,47.6,23.1] },
+  { n:"魔腾",  c:"#1e3a8a", p:[22.6,null,87.8], w:[47.8,null,58.8] },
+  { n:"奥莉安娜",   c:"#c8962c", p:[43.4,78.6,35.7], w:[45.8,60.0,66.7] },
+  { n:"蔚",        c:"#0d9488", p:[44.3,38.1,73.5], w:[40.7,29.4,64.7] },
+  { n:"奥罗拉",    c:"#7c3aed", p:[88.7,42.9,null], w:[63.2,47.1,null] },
+  { n:"奇亚娜",    c:"#db2777", p:[null,46.4,56.1], w:[null,43.8,50.0] },
+  { n:"波比",     c:"#059669", p:[23.6,41.7,null], w:[36.0,76.9,null] },
+  { n:"嘉文四世", c:"#ea580c", p:[null,27.4,43.9], w:[null,50.0,53.8] },
+  { n:"卡莎",    c:"#0284c7", p:[20.8,25.0,null], w:[54.8,25.0,null] }
+];
+
+/* ============ 工具 ============ */
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a={}) => { const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); return e; };
+const tip = document.getElementById("tip");
+function showTip(html, ev){
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const pad = 14;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  const r = tip.getBoundingClientRect();
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.opacity = 0;
+
+/* ============ 图1 赔率折线 ============ */
+(function(){
+  const W=860, H=360, m={t:26,r:96,b:56,l:56};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const svg=document.getElementById("odds");
+  const maxY=100;
+  const X=i=> m.l + iw*i/(ODDS.stages.length-1);
+  const Y=v=> m.t + ih*(1-v/maxY);
+
+  // 网格 + y 轴
+  for(let v=0; v<=100; v+=20){
+    const g=el("line",{x1:m.l,x2:m.l+iw,y1:Y(v),y2:Y(v),stroke:"#eef1f6","stroke-width":1});
+    svg.appendChild(g);
+    const t=el("text",{x:m.l-10,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"#9ca3af"});
+    t.textContent=v+"%"; svg.appendChild(t);
+  }
+  ODDS.stages.forEach((s,i)=>{
+    const parts=s.split("\n");
+    const t=el("text",{x:X(i),y:H-30,"text-anchor":"middle","font-size":11.5,fill:"#6b7280"});
+    parts.forEach((p,k)=>{ const ts=el("tspan",{x:X(i),dy:k?14:0}); ts.textContent=p; t.appendChild(ts); });
+    svg.appendChild(t);
+  });
+
+  // 面积（BLG）
+  const blg=ODDS.series[0].v;
+  let area="M"+X(0)+","+Y(0);
+  blg.forEach((v,i)=> area+=" L"+X(i)+","+Y(v));
+  area+=" L"+X(blg.length-1)+","+Y(0)+" Z";
+  svg.appendChild(el("path",{d:area,fill:"#e4002b",opacity:.07}));
+
+  // 线
+  ODDS.series.forEach(s=>{
+    let d="", started=false;
+    s.v.forEach((v,i)=>{
+      if(v===null){started=false;return;}
+      d += (started?" L":"M")+X(i)+","+Y(v); started=true;
+    });
+    svg.appendChild(el("path",{d,fill:"none",stroke:s.color,"stroke-width":2.6,
+      "stroke-linecap":"round","stroke-linejoin":"round"}));
+    s.v.forEach((v,i)=>{
+      if(v===null) return;
+      const c=el("circle",{cx:X(i),cy:Y(v),r:i===3?6:4.5,fill:"#fff",stroke:s.color,"stroke-width":2.6});
+      c.style.cursor="pointer";
+      c.addEventListener("mousemove",ev=>showTip(
+        `<b>${s.name}</b> · ${ODDS.stages[i].replace("\n"," ")}<br>夺冠概率 ${v}%`, ev));
+      c.addEventListener("mouseleave",hideTip);
+      svg.appendChild(c);
+    });
+    // 末端标签
+    const last=s.v.reduce((acc,v,i)=> v!==null?i:acc, -1);
+    if(last>=0){
+      const lb=el("text",{x:X(last)+12,y:Y(s.v[last])+4,"font-size":12.5,
+        "font-weight":700,fill:s.color});
+      lb.textContent=s.name; svg.appendChild(lb);
+    }
+  });
+
+  // 关键注释
+  const ann=el("text",{x:X(3)-10,y:Y(100)-14,"text-anchor":"end","font-size":11.5,fill:"#e4002b","font-weight":700});
+  ann.textContent="BLG 夺冠"; svg.appendChild(ann);
+
+  const t1n=el("text",{x:X(1)-12,y:Y(23)-8,"text-anchor":"end","font-size":11,fill:"#c8962c","font-weight":700});
+  t1n.textContent="T1 半决赛止步"; svg.appendChild(t1n);
+
+  // 图例
+  const lg=document.getElementById("lg1");
+  ODDS.series.forEach(s=>{
+    const d=document.createElement("span");
+    d.innerHTML=`<i style="background:${s.color}"></i>${s.name}`;
+    lg.appendChild(d);
+  });
+})();
+
+/* ============ 图2 热力图 ============ */
+(function(){
+  const W=900, H=496, m={t:44,r:16,b:52,l:104};
+  const svg=document.getElementById("heat");
+  const cols=LEAGUES.length;
+  const cw=(W-m.l-m.r)/cols, ch=(H-m.t-m.b)/HEAT.length;
+
+  function color(v){
+    if(v===null) return "#f9fafb";
+    const t=Math.min(1, Math.max(0, (v-20)/70));
+    const c1=[238,242,250], c2=[30,58,138];
+    const r=Math.round(c1[0]+(c2[0]-c1[0])*t);
+    const g=Math.round(c1[1]+(c2[1]-c1[1])*t);
+    const b=Math.round(c1[2]+(c2[2]-c1[2])*t);
+    return `rgb(${r},${g},${b})`;
+  }
+  const txtCol=v=> v!==null && v>62 ? "#fff" : "#1f2937";
+
+  // 列头
+  LEAGUES.forEach((L,j)=>{
+    const t=el("text",{x:m.l+cw*j+cw/2,y:m.t-14,"text-anchor":"middle","font-size":11.5,
+      fill:"#374151","font-weight":600});
+    t.textContent=L; svg.appendChild(t);
+  });
+  // 行
+  HEAT.forEach((row,i)=>{
+    const ch2=row[0];
+    const lab=el("text",{x:m.l-10,y:m.t+ch*i+ch/2+4,"text-anchor":"end","font-size":12,fill:"#111827"});
+    lab.textContent=ch2; svg.appendChild(lab);
+    for(let j=1;j<=cols;j++){
+      const v=row[j];
+      const r=el("rect",{x:m.l+cw*(j-1)+1.5,y:m.t+ch*i+1.5,width:cw-3,height:ch-3,rx:5,
+        fill:color(v),stroke:v===null?"#eef1f6":"none","stroke-width":1});
+      r.style.cursor="pointer";
+      r.addEventListener("mouseenter",()=>r.setAttribute("stroke","#c8962c"),);
+      r.addEventListener("mousemove",ev=>showTip(
+        `<b>${ch2}</b> · ${LEAGUES[j-1]}<br>优先级 ${v===null?"未进前 15":"<b>"+v+"%</b>"}`, ev));
+      r.addEventListener("mouseleave",()=>{r.setAttribute("stroke",v===null?"#eef1f6":"none");hideTip();});
+      svg.appendChild(r);
+      if(v!==null && cw>58){
+        const tx=el("text",{x:m.l+cw*(j-1)+cw/2,y:m.t+ch*i+ch/2+4,"text-anchor":"middle",
+          "font-size":10.5,fill:txtCol(v),"pointer-events":"none"});
+        tx.textContent=Math.round(v); svg.appendChild(tx);
+      }
+    }
+  });
+
+  // 色标
+  const gx=m.l, gy=H-10, gw=150;
+  for(let k=0;k<gw;k++){
+    const v=20+70*k/gw;
+    svg.appendChild(el("rect",{x:gx+k,y:gy-9,width:1.4,height:9,fill:color(v)}));
+  }
+  const t1=el("text",{x:gx,y:gy-14,"font-size":10,fill:"#9ca3af"}); t1.textContent="低"; svg.appendChild(t1);
+  const t2=el("text",{x:gx+gw,y:gy-14,"font-size":10,fill:"#9ca3af","text-anchor":"end"}); t2.textContent="高"; svg.appendChild(t2);
+})();
+
+/* ============ 图3 赛区打法雷达 ============ */
+(function(){
+  const DIMS=[["kpm","分均击杀"],["dpm","分均伤害"],["twr","场均推塔"],["drg","场均小龙"],["vis","分均视野"],["glen","比赛时长"]];
+  const META=[{k:"LPL",n:"LPL 中国",c:"#e4002b"},
+    {k:"LCK",n:"LCK 韩国",c:"#0f4c81"},
+    {k:"LEC",n:"LEC 欧洲",c:"#7c3aed"},
+    {k:"LCS",n:"LCS 北美",c:"#0d9488"},
+    {k:"CBLOL",n:"CBLOL 巴西",c:"#059669"},
+    {k:"VCS",n:"VCS 越南",c:"#ea580c"},
+    {k:"LCP",n:"LCP 亚太",c:"#db2777"},
+    {k:"WLDs",n:"世界赛",c:"#c8962c"}];
+  const STYLE={
+  "2020":{"CBLOL":{"kpm":0.43,"dpm":1984.0,"twr":6.28,"drg":2.46,"vis":7.39,"glen":33.4},"LCK":{"kpm":0.36,"dpm":1808.0,"twr":5.69,"drg":2.35,"vis":7.93,"glen":32.7},"LCP":{"kpm":0.38,"dpm":1794.0,"twr":5.79,"drg":2.44,"vis":7.4,"glen":33.0},"LCS":{"kpm":0.34,"dpm":1817.0,"twr":6.13,"drg":2.52,"vis":7.37,"glen":34.4},"LEC":{"kpm":0.39,"dpm":1847.0,"twr":6.27,"drg":2.41,"vis":7.39,"glen":33.5},"LPL":{"kpm":0.41,"dpm":1875.0,"twr":5.94,"drg":2.39,"vis":6.45,"glen":32.4},"VCS":{"kpm":0.49,"dpm":1977.0,"twr":5.96,"drg":2.3,"vis":7.26,"glen":31.0},"WLDs":{"kpm":0.41,"dpm":1912.0,"twr":5.79,"drg":2.26,"vis":7.48,"glen":32.1}},
+  "2021":{"CBLOL":{"kpm":0.45,"dpm":1979.0,"twr":6.26,"drg":2.2,"vis":7.42,"glen":31.9},"LCK":{"kpm":0.36,"dpm":1876.0,"twr":5.92,"drg":2.32,"vis":8.18,"glen":33.4},"LCP":{"kpm":0.46,"dpm":1943.0,"twr":5.66,"drg":2.13,"vis":7.22,"glen":30.6},"LCS":{"kpm":0.39,"dpm":1859.0,"twr":6.06,"drg":2.34,"vis":7.64,"glen":33.0},"LEC":{"kpm":0.43,"dpm":1927.0,"twr":6.15,"drg":2.25,"vis":7.41,"glen":32.5},"LPL":{"kpm":0.43,"dpm":1950.0,"twr":5.73,"drg":2.18,"vis":4.31,"glen":31.1},"VCS":{"kpm":0.52,"dpm":2074.0,"twr":5.81,"drg":2.11,"vis":7.45,"glen":30.2},"WLDs":{"kpm":0.41,"dpm":1836.0,"twr":6.18,"drg":2.14,"vis":7.72,"glen":33.0}},
+  "2022":{"CBLOL":{"kpm":0.44,"dpm":2016.0,"twr":6.32,"drg":2.31,"vis":7.63,"glen":32.9},"LCK":{"kpm":0.35,"dpm":1908.0,"twr":6.07,"drg":2.41,"vis":7.97,"glen":33.6},"LCP":{"kpm":0.42,"dpm":1921.0,"twr":5.76,"drg":2.2,"vis":7.27,"glen":30.9},"LCS":{"kpm":0.37,"dpm":1948.0,"twr":6.04,"drg":2.27,"vis":7.45,"glen":33.0},"LEC":{"kpm":0.4,"dpm":2045.0,"twr":6.28,"drg":2.21,"vis":7.53,"glen":33.2},"LPL":{"kpm":0.42,"dpm":2028.0,"twr":6.02,"drg":2.22,"vis":7.55,"glen":31.7},"VCS":{"kpm":0.53,"dpm":2185.0,"twr":5.92,"drg":2.07,"vis":7.22,"glen":30.0},"WLDs":{"kpm":0.42,"dpm":2141.0,"twr":5.8,"drg":2.09,"vis":7.28,"glen":31.5}},
+  "2023":{"CBLOL":{"kpm":0.41,"dpm":2230.0,"twr":6.34,"drg":2.39,"vis":8.55,"glen":33.7},"LCK":{"kpm":0.35,"dpm":2067.0,"twr":5.82,"drg":2.21,"vis":8.68,"glen":31.8},"LCP":{"kpm":0.42,"dpm":2196.0,"twr":5.89,"drg":2.17,"vis":8.22,"glen":31.6},"LCS":{"kpm":0.4,"dpm":2241.0,"twr":6.12,"drg":2.24,"vis":8.27,"glen":32.4},"LEC":{"kpm":0.45,"dpm":2265.0,"twr":6.32,"drg":2.2,"vis":7.87,"glen":31.6},"LPL":{"kpm":0.41,"dpm":2176.0,"twr":5.89,"drg":2.15,"vis":8.26,"glen":31.0},"VCS":{"kpm":0.44,"dpm":2179.0,"twr":6.13,"drg":2.18,"vis":8.53,"glen":31.1},"WLDs":{"kpm":0.39,"dpm":2105.0,"twr":5.88,"drg":2.21,"vis":8.51,"glen":31.4}},
+  "2024":{"CBLOL":{"kpm":0.42,"dpm":2408.0,"twr":6.2,"drg":2.38,"vis":8.71,"glen":33.2},"LCK":{"kpm":0.39,"dpm":2359.0,"twr":5.89,"drg":2.27,"vis":8.95,"glen":32.4},"LCP":{"kpm":0.47,"dpm":2624.0,"twr":5.72,"drg":2.12,"vis":8.31,"glen":30.4},"LCS":{"kpm":0.41,"dpm":2466.0,"twr":6.1,"drg":2.22,"vis":8.46,"glen":32.3},"LEC":{"kpm":0.43,"dpm":2367.0,"twr":6.28,"drg":2.27,"vis":8.65,"glen":32.4},"LPL":{"kpm":0.41,"dpm":2416.0,"twr":6.07,"drg":2.26,"vis":8.89,"glen":32.5},"VCS":{"kpm":0.47,"dpm":2560.0,"twr":6.22,"drg":2.36,"vis":8.99,"glen":32.4},"WLDs":{"kpm":0.41,"dpm":2310.0,"twr":6.2,"drg":2.26,"vis":8.87,"glen":33.0}},
+  "2025":{"LCK":{"kpm":0.45,"dpm":2635.0,"twr":5.72,"drg":2.2,"vis":8.47,"glen":32.3},"LCP":{"kpm":0.43,"dpm":2547.0,"twr":5.81,"drg":2.21,"vis":8.33,"glen":32.5},"LEC":{"kpm":0.4,"dpm":2541.0,"twr":6.19,"drg":2.39,"vis":8.37,"glen":33.6},"LPL":{"kpm":0.47,"dpm":2642.0,"twr":5.76,"drg":2.21,"vis":8.41,"glen":32.5},"VCS":{"kpm":0.58,"dpm":2803.0,"twr":5.91,"drg":2.27,"vis":8.03,"glen":31.5},"WLDs":{"kpm":0.46,"dpm":2737.0,"twr":5.67,"drg":2.34,"vis":8.57,"glen":32.8}},
+  "2026":{"CBLOL":{"kpm":0.41,"dpm":2640.0,"twr":5.92,"drg":2.28,"vis":9.82,"glen":32.8},"LCK":{"kpm":0.46,"dpm":2754.0,"twr":5.64,"drg":2.24,"vis":10.06,"glen":32.2},"LCP":{"kpm":0.46,"dpm":2718.0,"twr":5.89,"drg":2.29,"vis":10.29,"glen":32.5},"LCS":{"kpm":0.4,"dpm":2579.0,"twr":5.71,"drg":2.34,"vis":9.48,"glen":32.7},"LEC":{"kpm":0.42,"dpm":2666.0,"twr":5.98,"drg":2.43,"vis":10.11,"glen":33.6},"LPL":{"kpm":0.45,"dpm":2700.0,"twr":5.57,"drg":2.26,"vis":10.19,"glen":32.4},"VCS":{"kpm":0.59,"dpm":2941.0,"twr":5.91,"drg":2.14,"vis":9.18,"glen":31.0},"WLDs":{"kpm":0.4,"dpm":2393.0,"twr":6.0,"drg":2.47,"vis":10.39,"glen":33.7}}
+};
+  window.STYLE=STYLE; window.META=META;
+  const svg=document.getElementById("radar");
+  const W=460,H=420, cx=W/2, cy=205, R=138;
+  const n=DIMS.length;
+  let year=2026, selected=["VCS","LEC","LPL","LCK"];
+
+  const chipBox=document.getElementById("chips"), yBox=document.getElementById("ryear");
+
+  function pt(i,val){
+    const ang=-Math.PI/2 + i*2*Math.PI/n;
+    const rr=R*val;
+    return [cx+rr*Math.cos(ang), cy+rr*Math.sin(ang)];
+  }
+  function bounds(yr){
+    const regs=Object.keys(STYLE[yr]||{});
+    const b={};
+    DIMS.forEach(([k])=>{
+      const vs=regs.map(r=>STYLE[yr][r][k]);
+      b[k]=[Math.min(...vs), Math.max(...vs)];
+    });
+    return b;
+  }
+  function norm(k,v,b){
+    const [lo,hi]=b[k];
+    if(hi===lo) return .6;
+    return .22 + .78*(v-lo)/(hi-lo);
+  }
+
+  function draw(){
+    svg.innerHTML="";
+    const cur=STYLE[year]; if(!cur) return;
+    const b=bounds(year);
+    const regs=Object.keys(cur);
+
+    for(let ring=1; ring<=4; ring++){
+      const pts=[];
+      for(let i=0;i<n;i++) pts.push(pt(i,ring*0.25));
+      svg.appendChild(el("polygon",{points:pts.map(p=>p.join(",")).join(" "),
+        fill:ring===4?"#fbfcfe":"none",stroke:"#e5e7eb","stroke-width":1}));
+    }
+    const avg=[];
+    for(let i=0;i<n;i++){
+      const k=DIMS[i][0];
+      const m=regs.reduce((s,r)=>s+cur[r][k],0)/regs.length;
+      avg.push(pt(i, norm(k,m,b)));
+    }
+    svg.appendChild(el("polygon",{points:avg.map(p=>p.join(",")).join(" "),
+      fill:"none",stroke:"#c7ccd6","stroke-width":1.4,"stroke-dasharray":"4 3"}));
+
+    for(let i=0;i<n;i++){
+      const p=pt(i,1);
+      svg.appendChild(el("line",{x1:cx,y1:cy,x2:p[0],y2:p[1],stroke:"#eef1f6","stroke-width":1}));
+      const lp=pt(i,1.2);
+      const t=el("text",{x:lp[0],y:lp[1]+4,"text-anchor":"middle","font-size":11.5,fill:"#374151","font-weight":600});
+      t.textContent=DIMS[i][1]; svg.appendChild(t);
+      const k=DIMS[i][0];
+      const vals=regs.map(r=>[r,cur[r][k]]).sort((a,z)=>z[1]-a[1]);
+      t.style.cursor="help";
+      t.addEventListener("mousemove",ev=>{
+        s=`<b>${DIMS[i][1]}</b>（${UNIT[k]||"伤害/分"}）<br>`+
+          vals.slice(0,4).map(([r,v],idx)=>`${idx+1}. ${META.find(m=>m.k===r).n} <b>${v}</b>`).join("<br>");
+        showTip(s,ev);
+      });
+      t.addEventListener("mouseleave",hideTip);
+    }
+
+    selected.forEach(k=>{
+      const m=META.find(x=>x.k===k); const d=cur[k];
+      if(!m||!d) return;
+      const pts=DIMS.map(([dk],i)=>pt(i,norm(dk,d[dk],b)));
+      svg.appendChild(el("polygon",{points:pts.map(p=>p.join(",")).join(" "),
+        fill:m.c,"fill-opacity":.07,stroke:m.c,"stroke-width":2,"stroke-linejoin":"round"}));
+      pts.forEach((p,i)=>{
+        const dk=DIMS[i][0];
+        const c=el("circle",{cx:p[0],cy:p[1],r:3,fill:m.c});
+        c.style.cursor="pointer";
+        c.addEventListener("mousemove",ev=>{
+          const vs=regs.map(r=>cur[r][dk]).sort((a,z)=>z-a);
+          const rank=vs.indexOf(d[dk])+1;
+          showTip(`<b>${m.n}</b> · ${DIMS[i][1]}<br><b>${d[dk]}</b> ${UNIT[dk]}<br>`+
+                  `<span style="color:#9ca3af">当年第 ${rank} / ${regs.length}</span>`,ev);
+        });
+        c.addEventListener("mouseleave",hideTip);
+        svg.appendChild(c);
+      });
+    });
+
+    chipBox.innerHTML="";
+    META.filter(m=>cur[m.k]).forEach(m=>{
+      const on=selected.includes(m.k);
+      const btn=document.createElement("button");
+      btn.className="chip"+(on?" on":"");
+      btn.textContent=m.n;
+      if(on){ btn.style.background=m.c; btn.style.borderColor=m.c; btn.style.color="#fff"; }
+      btn.onclick=()=>{
+        if(selected.includes(m.k)) selected=selected.filter(x=>x!==m.k);
+        else { if(selected.length>=4) selected.shift(); selected.push(m.k); }
+        draw();
+      };
+      chipBox.appendChild(btn);
+    });
+    yBox.innerHTML="";
+    Object.keys(STYLE).sort().forEach(y=>{
+      const btn=document.createElement("button");
+      btn.className="chip"+(+y===year?" on":"");
+      btn.textContent=y;
+      btn.onclick=()=>{ if(+y!==year){ year=+y; draw(); } };
+      yBox.appendChild(btn);
+    });
+  }
+  draw();
+})();
+
+/* ============ 图4 斜率图 ============ */
+(function(){
+  const svg=document.getElementById("slope");
+  const W=460,H=436, m={t:44,r:64,b:48,l:44};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const X=i=>m.l+iw*i/2;
+  const Y=v=>m.t+ih*(1-v/100);
+
+  for(let v=0;v<=100;v+=25){
+    svg.appendChild(el("line",{x1:m.l,x2:m.l+iw,y1:Y(v),y2:Y(v),stroke:"#eef1f6"}));
+    const t=el("text",{x:m.l-8,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"#9ca3af"});
+    t.textContent=v; svg.appendChild(t);
+  }
+  ["2024","2025","2026"].forEach((y,i)=>{
+    const t=el("text",{x:X(i),y:H-18,"text-anchor":"middle","font-size":12,fill:"#374151","font-weight":600});
+    t.textContent=y+" 世界赛"; svg.appendChild(t);
+  });
+
+  const labels=[];
+  SLOPE.forEach(s=>{
+    const segs=[];
+    let cur=[];
+    s.p.forEach((v,i)=>{
+      if(v===null){ if(cur.length) segs.push(cur); cur=[]; return; }
+      cur.push([i,v]);
+    });
+    if(cur.length) segs.push(cur);
+
+    const g=el("g");
+    g.style.cursor="pointer";
+    segs.forEach(seg=>{
+      if(seg.length>1){
+        const d=seg.map((q,k)=>(k?"L":"M")+X(q[0])+","+Y(q[1])).join(" ");
+        g.appendChild(el("path",{d,fill:"none",stroke:s.c,"stroke-width":2.2,opacity:.55}));
+      }
+    });
+    s.p.forEach((v,i)=>{
+      if(v===null) return;
+      g.appendChild(el("circle",{cx:X(i),cy:Y(v),r:4,fill:"#fff",stroke:s.c,"stroke-width":2.2}));
+    });
+    const last=s.p.reduce((a,v,i)=>v!==null?i:a,-1);
+    if(last>=0) labels.push({x:X(last), y:Y(s.p[last]), t:s.n, c:s.c});
+    g.addEventListener("mousemove",ev=>{
+      const rows=s.p.map((v,i)=> v===null?null:
+        `${["2024","2025","2026"][i]}：优先级 ${v}%${s.w[i]!==null&&s.w[i]!==undefined?`，胜率 ${s.w[i]}%`:""}`);
+      showTip(`<b>${s.n}</b><br>`+rows.filter(Boolean).join("<br>"), ev);
+    });
+    g.addEventListener("mouseleave",hideTip);
+    svg.appendChild(g);
+  });
+
+  // 标签防重叠：同一列内按 y 排序后向下挤开
+  const cols=new Map();
+  labels.forEach(L=>{
+    const key=Math.round(L.x);
+    if(!cols.has(key)) cols.set(key,[]);
+    cols.get(key).push(L);
+  });
+  cols.forEach(list=>{
+    list.sort((a,b)=>a.y-b.y);
+    const gap=13.5;
+    for(let i=1;i<list.length;i++){
+      if(list[i].y-list[i-1].y<gap) list[i].y=list[i-1].y+gap;
+    }
+    const over=list[list.length-1].y-(H-30);
+    if(over>0) list.forEach(L=>L.y-=over);
+  });
+  labels.forEach(L=>{
+    const t=el("text",{x:L.x+9,y:L.y+4,"font-size":10.5,fill:L.c,"font-weight":700,stroke:"#fff","stroke-width":3,"paint-order":"stroke","stroke-linejoin":"round"});
+    t.textContent=L.t; svg.appendChild(t);
+  });
+})();
+</script>
+
+<script>
+/* ============ 图5 先手资源价值 ============ */
+(function(){
+  const OBJ = ["一血","一塔","首龙","首先锋","首大龙"];
+  const OV = { all: [
+    {y:2014, v:[61.9,61.4,62.7,null,85.2], n:[918,918,918,0,859], lo:[58.7,58.2,59.6,null,82.7], hi:[65.0,64.5,65.8,null,87.4]},
+    {y:2015, v:[64.1,64.8,62.9,null,85.0], n:[1815,1815,1815,0,1702], lo:[61.8,62.6,60.6,null,83.2], hi:[66.3,67.0,65.1,null,86.6]},
+    {y:2016, v:[61.6,63.8,62.7,63.0,84.8], n:[3515,3515,3512,2443,3208], lo:[60.0,62.2,61.1,61.0,83.5], hi:[63.2,65.4,64.3,64.8,86.0]},
+    {y:2017, v:[60.8,67.7,65.5,66.5,84.2], n:[5499,5499,4384,2464,4230], lo:[59.5,66.5,64.0,64.6,83.0], hi:[62.1,69.0,66.9,68.3,85.2]},
+    {y:2018, v:[62.3,70.0,64.7,63.2,85.0], n:[6677,6677,5516,5020,5300], lo:[61.1,68.9,63.5,61.9,84.0], hi:[63.4,71.1,66.0,64.6,85.9]},
+    {y:2019, v:[60.6,70.3,65.2,60.3,86.1], n:[8100,8097,7883,7829,7417], lo:[59.5,69.3,64.2,59.2,85.3], hi:[61.7,71.3,66.3,61.3,86.8]},
+    {y:2020, v:[61.6,68.3,59.7,60.4,85.8], n:[9714,9708,9700,9697,8873], lo:[60.6,67.4,58.7,59.4,85.1], hi:[62.6,69.2,60.7,61.4,86.6]},
+    {y:2021, v:[61.3,68.8,57.9,60.0,85.2], n:[12292,11245,11225,11217,10534], lo:[60.4,67.9,57.0,59.0,84.6], hi:[62.1,69.6,58.8,60.9,85.9]},
+    {y:2022, v:[61.0,68.4,57.8,58.3,84.9], n:[12508,11457,11440,10638,10082], lo:[60.1,67.5,56.9,57.3,84.2], hi:[61.8,69.2,58.8,59.2,85.6]},
+    {y:2023, v:[61.2,69.9,61.7,58.4,84.2], n:[11096,10141,10139,9374,9070], lo:[60.3,69.0,60.7,57.4,83.5], hi:[62.1,70.8,62.6,59.3,85.0]},
+    {y:2024, v:[59.8,68.1,56.9,63.6,84.3], n:[10190,9615,9609,8739,8362], lo:[58.9,67.2,55.9,62.6,83.6], hi:[60.8,69.1,57.9,64.6,85.1]},
+    {y:2025, v:[57.9,69.9,57.6,66.5,85.4], n:[10052,10053,10046,9217,7589], lo:[56.9,69.0,56.6,65.5,84.6], hi:[58.9,70.8,58.5,67.4,86.2]},
+    {y:2026, v:[59.2,71.3,61.6,67.4,85.0], n:[9948,9948,9940,9606,9326], lo:[58.3,70.4,60.6,66.4,84.2], hi:[60.2,72.2,62.5,68.3,85.7]}
+  ], worlds: [
+    {y:2014, v:[62.8,64.1,65.4,null,91.4], n:[78,78,78,0,70], lo:[51.7,53.0,54.3,null,82.5], hi:[72.7,73.9,75.0,null,96.0]},
+    {y:2015, v:[64.4,54.8,63.0,null,88.4], n:[73,73,73,0,69], lo:[52.9,43.4,51.5,null,78.8], hi:[74.4,65.7,73.2,null,94.0]},
+    {y:2016, v:[70.1,72.7,67.5,null,89.5], n:[77,77,77,0,76], lo:[59.2,61.9,56.5,null,80.6], hi:[79.2,81.4,76.9,null,94.6]},
+    {y:2017, v:[47.9,64.7,61.9,66.4,81.9], n:[119,119,118,107,116], lo:[39.1,55.8,52.9,57.0,73.9], hi:[56.8,72.7,70.1,74.6,87.8]},
+    {y:2018, v:[65.5,68.9,58.0,69.0,87.5], n:[119,119,119,113,112], lo:[56.6,60.1,49.0,60.0,80.1], hi:[73.5,76.5,66.5,76.8,92.4]},
+    {y:2019, v:[55.0,69.7,62.5,60.2,87.8], n:[120,119,120,118,115], lo:[46.1,61.0,53.6,51.2,80.6], hi:[63.6,77.3,70.6,68.5,92.6]},
+    {y:2020, v:[63.2,69.3,57.0,56.1,91.1], n:[114,114,114,114,101], lo:[54.0,60.3,47.8,47.0,83.9], hi:[71.4,77.0,65.7,64.9,95.2]},
+    {y:2021, v:[68.6,73.6,57.0,57.0,77.3], n:[121,121,121,121,110], lo:[59.9,65.1,48.1,48.1,68.6], hi:[76.2,80.6,65.5,65.5,84.1]},
+    {y:2022, v:[59.1,70.1,56.7,59.8,87.2], n:[127,127,127,127,125], lo:[50.4,61.6,48.0,51.1,80.2], hi:[67.2,77.4,65.0,68.0,92.0]},
+    {y:2023, v:[53.1,67.3,61.1,56.6,88.1], n:[113,113,113,113,109], lo:[43.9,58.2,51.8,47.4,80.7], hi:[62.0,75.2,69.5,65.4,92.9]},
+    {y:2024, v:[54.7,64.2,52.8,69.6,82.5], n:[106,106,106,102,103], lo:[45.2,54.7,43.4,60.1,74.1], hi:[63.9,72.6,62.1,77.7,88.7]},
+    {y:2025, v:[53.6,67.9,58.3,53.6,91.9], n:[84,84,84,84,74], lo:[43.0,57.3,47.7,43.0,83.4], hi:[63.8,76.9,68.3,63.8,96.2]},
+    {y:2026, v:[57.1,64.3,59.2,62.9,83.7], n:[98,98,98,97,92], lo:[47.3,54.4,49.3,53.0,74.8], hi:[66.5,73.1,68.4,71.8,89.9]}
+  ] };
+  const NS = "http://www.w3.org/2000/svg";
+  const E = (t,a={}) => { const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); return e; };
+  const T = document.getElementById("tip");
+  function show(h,ev){
+    T.innerHTML=h; T.style.opacity=1;
+    const p=14; let x=ev.clientX+p, y=ev.clientY+p;
+    const r=T.getBoundingClientRect();
+    if(x+r.width>innerWidth-8) x=ev.clientX-r.width-p;
+    if(y+r.height>innerHeight-8) y=ev.clientY-r.height-p;
+    T.style.left=x+"px"; T.style.top=y+"px";
+  }
+  const hide = () => T.style.opacity=0;
+
+  const svg=document.getElementById("obj");
+  const W=1160,H=420,m={t:44,r:24,b:78,l:58};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const Y=v=> m.t + ih*(100-v)/50;
+  const STA=document.getElementById("oyears"), SCO=document.getElementById("oscope");
+  let scope="all";
+  const years=new Set([2024,2025,2026]);
+  const ramp=(i,n)=>{
+    const a=[157,192,234], b=[18,48,107], t=n<2?1:i/(n-1);
+    return "rgb("+a.map((c,k)=>Math.round(c+(b[k]-c)*t)).join(",")+")";
+  };
+
+  function draw(){
+    svg.textContent="";
+    const D=OV[scope];
+    const sel=D.filter(d=>years.has(d.y)).sort((p,q)=>p.y-q.y);
+
+    for(let v=50; v<=100; v+=10){
+      const on=v===50;
+      svg.appendChild(E("line",{x1:m.l,x2:m.l+iw,y1:Y(v),y2:Y(v),
+        stroke:on?"#d1d5db":"#eef1f6","stroke-width":1}));
+      const t=E("text",{x:m.l-10,y:Y(v)+4,"text-anchor":"end","font-size":11,
+        "font-weight":on?700:400,fill:on?"#6b7280":"#9ca3af"});
+      t.textContent=v+"%"; svg.appendChild(t);
+    }
+    const yt=E("text",{x:m.l-10,y:m.t-18,"text-anchor":"end","font-size":11,fill:"#9ca3af"});
+    yt.textContent="最终胜率"; svg.appendChild(yt);
+
+    const gw=iw/5;
+    const bw=Math.min(34, Math.max(9,(gw*0.62)/Math.max(sel.length,1)-5));
+    const gap=5;
+    const latest=sel[sel.length-1];
+    const rank={};
+    if(latest){
+      latest.v.map((v,i)=>[v,i]).filter(a=>a[0]!==null)
+        .sort((a,b)=>b[0]-a[0]).forEach((a,i)=>rank[a[1]]=i+1);
+    }
+
+    OBJ.forEach((name,i)=>{
+      const cx=m.l+gw*i+gw/2;
+      sel.forEach((d,j)=>{
+        const v=d.v[i];
+        if(v===null) return;
+        const col=ramp(j,sel.length);
+        const total=sel.length*bw+(sel.length-1)*gap;
+        const x=cx-total/2 + j*(bw+gap);
+        const y0=Y(50), y1=Y(v);
+        const r=E("rect",{x:x,y:Math.min(y0,y1),width:bw,height:Math.max(1.5,Math.abs(y0-y1)),rx:3,fill:col});
+        r.style.cursor="pointer";
+        r.addEventListener("mousemove",ev=>{
+          show("<b>"+d.y+" 年 · "+name+"</b><br>拿到后胜率 <b>"+v+"%</b>（"+(v>50?"+":"")+(v-50).toFixed(1)+"pp）<br>"
+             +"<span style='color:#9ca3af'>样本 "+d.n[i].toLocaleString()+" 局</span>"
+             +(d.lo&&d.lo[i]!==null ? "<br><span style='color:#9ca3af'>95% 置信区间 "+d.lo[i]+"% ~ "+d.hi[i]+"%</span>" : ""),ev);
+        });
+        r.addEventListener("mouseleave",()=>hide());
+        svg.appendChild(r);
+        if(d.lo && d.lo[i]!==null && d.hi[i]!==null && (d.hi[i]-d.lo[i])/2>=2){
+          const wxc=x+bw/2, yh=Y(d.hi[i]), yl=Y(d.lo[i]);
+          const st={stroke:"#111827",opacity:"0.45","stroke-width":1.4};
+          svg.appendChild(E("line",Object.assign({x1:wxc,x2:wxc,y1:yh,y2:yl},st)));
+          svg.appendChild(E("line",Object.assign({x1:wxc-3.5,x2:wxc+3.5,y1:yh,y2:yh},st)));
+          svg.appendChild(E("line",Object.assign({x1:wxc-3.5,x2:wxc+3.5,y1:yl,y2:yl},st)));
+        }
+        if(sel.length<=4){
+          const tx=E("text",{x:x+bw/2,y:Math.min(y0,y1)-5,"text-anchor":"middle","font-size":9.5,
+            fill:"#4b5563","pointer-events":"none"});
+          tx.textContent=v.toFixed(1); svg.appendChild(tx);
+        }
+      });
+      const nm=E("text",{x:cx,y:H-42,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#111827"});
+      nm.textContent=name; svg.appendChild(nm);
+      if(latest && latest.v[i]!==null){
+        const sub=E("text",{x:cx,y:H-24,"text-anchor":"middle","font-size":10.5,fill:"#9ca3af"});
+        sub.textContent="第 "+(rank[i]||"-")+" 名 · +"+(latest.v[i]-50).toFixed(0)+"pp";
+        svg.appendChild(sub);
+      }
+    });
+
+    STA.innerHTML=""; SCO.innerHTML="";
+    D.forEach(d=>{
+      const b=document.createElement("button");
+      b.className="chip"+(years.has(d.y)?" on":"");
+      b.textContent=d.y;
+      if(years.has(d.y)){
+        const idx=sel.findIndex(s=>s.y===d.y);
+        const c=ramp(idx,sel.length);
+        b.style.background=c; b.style.borderColor=c; b.style.color="#fff";
+      }
+      b.onclick=()=>{ years.has(d.y) ? years.delete(d.y) : years.add(d.y); if(!years.size) years.add(d.y); draw(); };
+      STA.appendChild(b);
+    });
+    [["all","全部联赛"],["worlds","S 赛（世界赛）"]].forEach(([k,n])=>{
+      const b=document.createElement("button");
+      b.className="chip"+(scope===k?" on":"");
+      b.textContent=n;
+      b.onclick=()=>{ if(scope!==k){ scope=k; draw(); } };
+      SCO.appendChild(b);
+    });
+  }
+  draw();
+})();
+</script>
+
+<script>
+/* ============ 图6 六年演变 ============ */
+(function(){
+  const STYLE=window.STYLE, META=window.META;
+  const svg=document.getElementById("trend6");
+  if(!svg||!STYLE) return;
+  const W=1160,H=300, T=46, B=252;
+  const ys=Object.keys(STYLE).map(Number).sort();
+  const panels=[
+    {k:"kpm", t:"分均击杀（次/分）", x0:64, x1:520, unit:""},
+    {k:"vis", t:"分均视野得分（分/分）", x0:640, x1:1096, unit:""}
+  ];
+  const LINES=[["LPL","#e4002b","LPL 中国"],["LCK","#0f4c81","LCK 韩国"]];
+
+  panels.forEach((p,pi)=>{
+    const arr=ys.map(y=>(STYLE[y][p.k]?STYLE[y][p.k]:null));
+    const vals=[];
+    LINES.forEach(([code])=>ys.forEach(y=>{ if(STYLE[y][code]) vals.push(STYLE[y][code][p.k]); }));
+    const lo=Math.min(...vals), hi=Math.max(...vals);
+    const pad=(hi-lo)*0.22||0.02;
+    const ymin=lo-pad, ymax=hi+pad;
+    const X=i=>p.x0+(p.x1-p.x0)*i/(ys.length-1);
+    const Y=v=>T+(B-T)*(1-(v-ymin)/(ymax-ymin));
+
+    const tt=el("text",{x:p.x0-6,y:T-20,"font-size":12.5,"font-weight":700,fill:"#111827"});
+    tt.textContent=p.t; svg.appendChild(tt);
+
+    // 网格
+    for(let g=0; g<=3; g++){
+      const v=ymin+(ymax-ymin)*g/3;
+      svg.appendChild(el("line",{x1:p.x0,x2:p.x1,y1:Y(v),y2:Y(v),stroke:"#f2f4f8","stroke-width":1}));
+      const t=el("text",{x:p.x0-8,y:Y(v)+4,"text-anchor":"end","font-size":10,fill:"#b6bcc8"});
+      t.textContent=v.toFixed(2); svg.appendChild(t);
+    }
+    ys.forEach((y,i)=>{
+      const t=el("text",{x:X(i),y:B+22,"text-anchor":"middle","font-size":10.5,fill:"#9ca3af"});
+      t.textContent=y; svg.appendChild(t);
+    });
+
+    const endLabels=[], endGeom=[];
+    LINES.forEach(([code,c])=>{
+      let d="", started=false;
+      ys.forEach((y,i)=>{
+        const v=STYLE[y][code]?STYLE[y][code][p.k]:null;
+        if(v===null){ started=false; return; }
+        d+=(started?" L":"M")+X(i)+","+Y(v); started=true;
+      });
+      svg.appendChild(el("path",{d,fill:"none",stroke:c,"stroke-width":2.4,"stroke-linecap":"round","stroke-linejoin":"round"}));
+      ys.forEach((y,i)=>{
+        const v=STYLE[y][code]?STYLE[y][code][p.k]:null;
+        if(v===null) return;
+        const dot=el("circle",{cx:X(i),cy:Y(v),r:3.2,fill:"#fff",stroke:c,"stroke-width":2.2});
+        dot.style.cursor="pointer";
+        dot.addEventListener("mousemove",ev=>showTip(
+          `<b>${y} · ${code}</b><br>${p.t} <b>${v}</b>`,ev));
+        dot.addEventListener("mouseleave",hideTip);
+        svg.appendChild(dot);
+      });
+      const last=ys.reduce((acc,y,i)=>STYLE[y][code]?i:acc,-1);
+      if(last>=0){
+        const v=STYLE[ys[last]][code][p.k];
+        endLabels.push({c,v,x:X(last)+8,y:Y(v)});
+        endGeom.push({y:Y(v)});
+      }
+      // 图例放第一块
+      if(pi===0){
+        const idx=LINES.findIndex(l=>l[0]===code);
+        const lx=p.x1-96, ly=T-20-idx*0;
+        if(idx===0){
+          const lg=el("g",{});
+          LINES.forEach(([cc,color,name],j)=>{
+            const gx=p.x1-150+j*78;
+            svg.appendChild(el("circle",{cx:gx,cy:T-24,r:4,fill:color}));
+            const n=el("text",{x:gx+9,y:T-20,"font-size":11,fill:"#374151"});
+            n.textContent=name; svg.appendChild(n);
+          });
+        }
+      }
+    });
+
+    if(endLabels.length===2 && Math.abs(endGeom[0].y-endGeom[1].y)<14){
+      const [a,b2]=endLabels;
+      if(a.y<=b2.y){ a.y-=7; b2.y+=11; } else { a.y+=11; b2.y-=7; }
+    }
+    endLabels.forEach(L=>{
+      const t=el("text",{x:L.x+6,y:L.y+4,"font-size":11,"font-weight":700,fill:L.c,
+        stroke:"#fff","stroke-width":3,"paint-order":"stroke","stroke-linejoin":"round"});
+      t.textContent=L.v; svg.appendChild(t);
+    });
+
+    // 高亮 2020 与 2026
+    [0, ys.length-1].forEach(i=>{
+      svg.appendChild(el("line",{x1:X(i),x2:X(i),y1:T-8,y2:B,stroke:"#e8ebf1","stroke-width":1,"stroke-dasharray":"3 3"}));
+    });
+    // 差值标注
+    const v0a=STYLE[ys[0]]&&STYLE[ys[0]].LPL?STYLE[ys[0]].LPL[p.k]:null;
+    const v0b=STYLE[ys[0]]&&STYLE[ys[0]].LCK?STYLE[ys[0]].LCK[p.k]:null;
+    if(v0a!==null&&v0b!==null){
+      const gap=(v0a-v0b);
+      const txt=el("text",{x:p.x0+6,y:B-8,"font-size":10.5,fill:"#9ca3af"});
+      txt.textContent="2020 差值 "+(gap>0?"+":"")+gap.toFixed(2)+" → 2026 差值 "+
+        ((STYLE[2026].LPL[p.k]-STYLE[2026].LCK[p.k])>0?"+":"")+
+        (STYLE[2026].LPL[p.k]-STYLE[2026].LCK[p.k]).toFixed(2);
+      svg.appendChild(txt);
+    }
+  });
+})();
+
+
+// ===== 图7 版本维度 =====
+(function(){
+  const svg=document.getElementById("patch");
+  const P7 = {"pat":[{"p":"16.01","n":75},{"p":"16.02","n":85},{"p":"16.03","n":54},{"p":"16.07","n":59},{"p":"16.08","n":49},{"p":"16.09","n":63},{"p":"16.10","n":68},{"p":"16.14","n":63},{"p":"16.15","n":67},{"p":"16.16","n":42},{"p":"16.17","n":61}],"ch":[{"id":"Varus","cn":"韦鲁斯","c":"#c2410c","v":[65.3,69.4,61.1,76.3,95.9,90.5,77.9,31.7,22.4,11.9,4.9],"k":[49,59,33,45,47,57,53,20,15,5,3],"w":0.0,"wk":0,"wn":98},{"id":"Nocturne","cn":"魔腾","c":"#6d28d9","v":[1.3,25.9,18.5,55.9,59.2,68.3,80.9,41.3,56.7,45.2,77.0],"k":[1,22,10,33,29,43,55,26,38,19,47],"w":87.8,"wk":86,"wn":98},{"id":"Orianna","cn":"奥莉安娜","c":"#0891b2","v":[76.0,76.5,88.9,84.7,95.9,87.3,75.0,88.9,70.1,88.1,44.3],"k":[57,65,48,50,47,55,51,56,47,37,27],"w":35.7,"wk":35,"wn":98},{"id":"Vi","cn":"蔚","c":"#15803d","v":[32.0,31.8,53.7,33.9,44.9,44.4,36.8,57.1,58.2,59.5,85.2],"k":[24,27,29,20,22,28,25,36,39,25,52],"w":73.5,"wk":72,"wn":98}]};
+  const H=380;
+  const LY0=46, LY1=H-54;
+  const LX0=64, LX1=624;
+  const RY=[96,168,240,312];
+  const RX0=748, RX1=1120;
+  const YY=v=>LY1-(v/100)*(LY1-LY0);
+  const nPat=P7.pat.length;
+  const X=i=>LX0+i*(LX1-LX0)/(nPat-1);
+
+  [0,25,50,75,100].forEach(v=>{
+    svg.appendChild(el("line",{x1:LX0,x2:LX1,y1:YY(v),y2:YY(v),
+      stroke:v===0?"#d1d5db":"#eef1f6","stroke-width":1}));
+    const t=el("text",{x:LX0-10,y:YY(v)+4,"text-anchor":"end","font-size":10.5,fill:"#9ca3af"});
+    t.textContent=v+"%"; svg.appendChild(t);
+  });
+  const yl=el("text",{x:LX0-10,y:LY0-16,"text-anchor":"end","font-size":10.5,fill:"#9ca3af"});
+  yl.textContent="一阶段优先级"; svg.appendChild(yl);
+
+  P7.pat.forEach((pp,i)=>{
+    const t=el("text",{x:X(i),y:LY1+18,"text-anchor":"middle","font-size":9.5,fill:"#9ca3af"});
+    t.textContent=pp.p; svg.appendChild(t);
+  });
+  const xl=el("text",{x:(LX0+LX1)/2,y:LY1+38,"text-anchor":"middle","font-size":10.5,fill:"#9ca3af"});
+  xl.textContent="LPL 2026 赛季（16.01 → 16.17）"; svg.appendChild(xl);
+
+  P7.ch.forEach(ch=>{
+    let d="";
+    ch.v.forEach((v,i)=>{ d += (i?" L":"M")+X(i)+" "+YY(v); });
+    svg.appendChild(el("path",{d:d,fill:"none",stroke:ch.c,"stroke-width":2.4,
+      "stroke-linejoin":"round","stroke-linecap":"round",opacity:"0.9"}));
+    ch.v.forEach((v,i)=>{
+      const c=el("circle",{cx:X(i),cy:YY(v),r:3.4,fill:"#fff",stroke:ch.c,"stroke-width":2});
+      c.style.cursor="pointer";
+      c.addEventListener("mousemove",ev=>{
+        show("<b>"+P7.pat[i].p+" 版本 · "+ch.cn+"</b><br>优先级 <b>"+v+"%</b>"
+            +"<br><span style='color:#9ca3af'>"+ch.k[i]+" / "+P7.pat[i].n+" 局进入前 6 手</span>",ev);
+      });
+      c.addEventListener("mouseleave",()=>hide());
+      svg.appendChild(c);
+    });
+    const last=ch.v[ch.v.length-1];
+    const lb=el("text",{x:X(nPat-1)+8,y:YY(last)+4,"font-size":11,"font-weight":700,fill:ch.c,
+      stroke:"#fff","stroke-width":3,"paint-order":"stroke","stroke-linejoin":"round"});
+    lb.textContent=ch.cn; svg.appendChild(lb);
+  });
+
+  // 右：两列斜率（联赛最后一版 → 世界赛）
+  const xL=812, xR=1042;
+  const SY0=72, SY1=284;
+  const SY=v=>SY1-(v/100)*(SY1-SY0);
+  const rt=el("text",{x:xL-140,y:LY0-20,"font-size":10.5,fill:"#9ca3af"});
+  rt.textContent="同一英雄：联赛最后一版 vs S16 世界赛"; svg.appendChild(rt);
+
+  [0,25,50,75,100].forEach(v=>{
+    svg.appendChild(el("line",{x1:xL-30,x2:xR+30,y1:SY(v),y2:SY(v),
+      stroke:v===0?"#e5e7eb":"#f2f4f8","stroke-width":1}));
+    const t=el("text",{x:xL-38,y:SY(v)+4,"text-anchor":"end","font-size":9.5,fill:"#c9ced8"});
+    t.textContent=v+"%"; svg.appendChild(t);
+  });
+  const l1=el("text",{x:xL,y:LY1+16,"text-anchor":"middle","font-size":10.5,fill:"#94a3b8","font-weight":700});
+  l1.textContent="联赛 16.17"; svg.appendChild(l1);
+  const l2=el("text",{x:xR,y:LY1+16,"text-anchor":"middle","font-size":10.5,fill:"#e4002b","font-weight":700});
+  l2.textContent="S16 世界赛"; svg.appendChild(l2);
+
+  const rows = P7.ch.map(ch=>({ch, a:ch.v[ch.v.length-1], b:ch.w, ya:SY(ch.v[ch.v.length-1]), yb:SY(ch.w)}));
+  rows.sort((p,q)=>p.ya-q.ya);
+  let prev=-1e9;
+  rows.forEach(r=>{ let ny=r.ya; if(ny-prev<30) ny=prev+30; r.ny=ny; prev=ny; });
+
+  rows.forEach(r=>{
+    const ch=r.ch, a=r.a, b=r.b, ya=r.ya, yb=r.yb;
+    svg.appendChild(el("line",{x1:xL,x2:xR,y1:ya,y2:yb,stroke:ch.c,"stroke-width":2.2,opacity:"0.5"}));
+    if(Math.abs(r.ny-ya)>1.5){
+      svg.appendChild(el("line",{x1:xL-6,x2:xL,y1:r.ny,y2:ya,stroke:ch.c,"stroke-width":1,opacity:"0.45"}));
+    }
+    const nm=el("text",{x:xL-16,y:r.ny+4,"text-anchor":"end","font-size":11,"font-weight":700,fill:ch.c,
+      stroke:"#fff","stroke-width":3,"paint-order":"stroke","stroke-linejoin":"round"});
+    nm.textContent=ch.cn; svg.appendChild(nm);
+
+    const dotA=el("circle",{cx:xL,cy:ya,r:4.5,fill:"#94a3b8",stroke:"#fff","stroke-width":1.5});
+    const dotB=el("circle",{cx:xR,cy:yb,r:4.5,fill:"#e4002b",stroke:"#fff","stroke-width":1.5});
+    dotA.style.cursor="pointer"; dotB.style.cursor="pointer";
+    svg.appendChild(dotA); svg.appendChild(dotB);
+
+    const ta=el("text",{x:xL+9,y:ya+4,"text-anchor":"start","font-size":9.5,fill:"#8b93a1","font-weight":700});
+    ta.textContent=a.toFixed(0)+"%"; svg.appendChild(ta);
+    const tb=el("text",{x:xR+10,y:yb+4,"text-anchor":"start","font-size":10,fill:"#e4002b","font-weight":700,
+      stroke:"#fff","stroke-width":3,"paint-order":"stroke","stroke-linejoin":"round"});
+    tb.textContent=b.toFixed(1)+"%"; svg.appendChild(tb);
+
+    const diff=(b-a);
+
+    dotA.addEventListener("mousemove",ev=>{
+      show("<b>"+ch.cn+"</b><br>联赛最后一版 16.17 优先级 <b>"+a.toFixed(1)+"%</b>"
+          +"<br><span style='color:#9ca3af'>"+ch.k[ch.k.length-1]+" / "+P7.pat[nPat-1].n+" 局</span>",ev);
+    });
+    dotA.addEventListener("mouseleave",()=>hide());
+    dotB.addEventListener("mousemove",ev=>{
+      show("<b>"+ch.cn+"</b><br>S16 世界赛优先级 <b>"+b.toFixed(1)+"%</b>"
+          +"<br><span style='color:#9ca3af'>"+ch.wk+" / "+ch.wn+" 局</span>",ev);
+    });
+    dotB.addEventListener("mouseleave",()=>hide());
+  });
+})();
+</script>
+</body>
+</html>

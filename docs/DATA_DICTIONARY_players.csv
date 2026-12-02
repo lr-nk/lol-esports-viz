@@ -1,0 +1,66 @@
+﻿column,dtype,non_null_pct,example,description_cn
+game_id,object,100.0,13057-13057_game_1,单局唯一 ID，与 teams 表对应
+date,object,100.0,2026-01-01 09:14:49,比赛日期 YYYY-MM-DD
+league,object,100.0,DCup,联赛代码
+year,int64,100.0,2026,赛季年份
+split,object,85.06,Season,赛段
+playoffs,bool,100.0,False,是否季后赛
+patch,float64,100.0,15.24,游戏版本
+team_name,object,100.0,LNG Esports,选手所属队伍
+opponent_team_name,object,100.0,Invictus Gaming,对手队伍
+side,object,100.0,Blue,Blue / Red
+position,object,100.0,bot,位置：top / jng / mid / bot / sup
+playername,object,100.0,1xn,选手 ID
+champion,object,100.0,Yunara,使用的英雄（英文 ID）
+result,bool,100.0,False,本局是否获胜
+gamelength,int64,100.0,2278,时长（秒）
+kills,int64,100.0,5,击杀
+deaths,int64,100.0,5,死亡
+assists,int64,100.0,6,助攻
+teamkills,int64,100.0,13,全队击杀
+teamdeaths,int64,100.0,22,全队死亡
+firstblood,bool,100.0,False,本局是否有一血（两队相同值）
+firstbloodkill,bool,100.0,False,本局的一血是否由该选手拿下
+damagetochampions,int64,100.0,22848,对英雄造成的总伤害
+dpm,float64,100.0,601.791,分均伤害
+damageshare,float64,100.0,0.258919,伤害占全队比例（0–1）
+damagetakenperminute,float64,100.0,573.5558,分均承受伤害
+damagemitigatedperminute,float64,98.33,429.9431,分均减伤
+damagetotowers,float64,98.33,8271.0,对防御塔造成的伤害
+totalgold,int64,100.0,19143,总经济
+earnedgold,int64,100.0,14220,获得经济
+earned_gpm,float64,100.0,374.5391,分均获得经济
+earnedgoldshare,float64,100.0,0.28327,经济占全队比例（0–1）
+total_cs,int64,100.0,353,总补刀（小兵+野怪）
+cspm,float64,100.0,9.2976,分均补刀
+minionkills,int64,100.0,349,小兵击杀
+monsterkills,int64,100.0,4,野怪击杀
+wardsplaced,int64,100.0,12,插眼数
+wpm,float64,100.0,0.3161,分均插眼
+wardskilled,int64,100.0,25,排眼数
+wcpm,float64,100.0,0.6585,分均排眼
+controlwardsbought,float64,99.94,4.0,购买控制守卫数
+visionscore,int64,100.0,53,视野得分
+vspm,float64,100.0,1.396,分均视野得分
+doublekills,float64,98.33,1.0,双杀
+triplekills,float64,98.33,0.0,三杀
+quadrakills,float64,98.29,0.0,四杀
+pentakills,float64,98.29,0.0,五杀
+goldat10,float64,98.24,4422.0,10 分钟经济
+xpat10,float64,98.24,3726.0,10 分钟经验
+csat10,float64,98.24,87.0,10 分钟补刀
+golddiffat10,float64,98.24,954.0,10 分钟经济差
+xpdiffat10,float64,98.24,117.0,10 分钟经验差
+csdiffat10,float64,98.24,22.0,10 分钟补刀差
+killsat10,float64,98.24,3.0,10 分钟击杀
+deathsat10,float64,98.24,1.0,10 分钟死亡
+assistsat10,float64,98.24,0.0,10 分钟助攻
+goldat15,float64,98.25,8051.0,15 分钟经济
+xpat15,float64,98.25,6707.0,15 分钟经验
+csat15,float64,98.25,124.0,15 分钟补刀
+golddiffat15,float64,98.25,2000.0,15 分钟经济差
+xpdiffat15,float64,98.25,1252.0,15 分钟经验差
+csdiffat15,float64,98.25,32.0,15 分钟补刀差
+killsat15,float64,98.25,7.0,15 分钟击杀
+deathsat15,float64,98.25,3.0,15 分钟死亡
+assistsat15,float64,98.25,1.0,15 分钟助攻

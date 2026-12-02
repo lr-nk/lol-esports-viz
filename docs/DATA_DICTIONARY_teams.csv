@@ -1,0 +1,73 @@
+﻿column,dtype,non_null_pct,n_unique,example,description_cn
+game_id,object,100.0,103219,TRLH3/33,单局唯一 ID，同一局的两支队伍共用同一个值
+date,object,100.0,103011,2014-01-14 17:52:02,比赛日期，2014–2019 常带时分秒，2024+ 多为 YYYY-MM-DD；统一用 pd.to_datetime 解析
+league,object,100.0,156,EU LCS,联赛/赛段代码：LPL LCK LEC LCS CBLOL VCS LCP WLDs（世界赛）ALL MSI EWC …
+year,int64,100.0,13,2014,赛季年份
+split,object,80.08,62,Spring,赛段，如 Spring / Summer / Spring Playoffs
+playoffs,bool,100.0,2,False,是否季后赛（布尔）
+patch,float64,99.32,283,3.15,游戏版本号（数值型：14.10 会被读成 14.1，比较版本前请转字符串并补两位小数）
+game_number,int64,100.0,6,1,本局是该 BO 中的第几局（可直接用来判断 BO5 的 Game 3/4/5）
+side,object,100.0,2,Blue,所属方：Blue 蓝方 / Red 红方
+team_name,object,99.99,2497,Fnatic,队伍名
+team_id,object,98.67,2121,oe:team:78f183fa5a7d8ecb22b9ad272c3abd7,队伍 ID
+opponent_team_name,object,99.99,2497,Gambit Gaming,对手队伍名
+result,bool,100.0,2,True,本队是否获胜（True=赢）。同一 game_id 下两行必有一真一假
+gamelength,int64,100.0,2583,1924,比赛时长，单位秒
+first_pick,bool,100.0,2,False,是否拥有首抢权（先选英雄的一方）
+ban1,object,97.82,173,Riven,第 1 手禁用英雄（一阶段）
+ban2,object,98.01,173,Kha'Zix,第 2 手禁用英雄（一阶段）
+ban3,object,97.89,173,Yasuo,第 3 手禁用英雄（一阶段）
+ban4,object,91.22,173,Ahri,第 4 手禁用英雄（二阶段）
+ban5,object,91.04,173,Ekko,第 5 手禁用英雄（二阶段）
+pick1,object,100.0,173,Trundle,第 1 手选用英雄
+pick2,object,100.0,173,Vi,第 2 手选用英雄
+pick3,object,100.0,173,Orianna,第 3 手选用英雄
+pick4,object,100.0,173,Jinx,第 4 手选用英雄
+pick5,object,100.0,173,Annie,第 5 手选用英雄
+kills,int64,100.0,62,21,本队击杀数
+teamkills,int64,100.0,62,21,本队全队击杀合计
+teamdeaths,int64,100.0,62,5,本队全队死亡合计
+firstblood,bool,100.0,2,True,是否拿到一血（布尔）
+team_kpm,float64,100.0,12375,0.6549,本队分均击杀（kills/gamelength*60）
+ckpm,float64,100.0,14493,0.8108,双方合计分均击杀（combined kills per minute）
+firstdragon,bool,100.0,2,False,是否拿到第一条小龙
+dragons,int64,100.0,9,0,本队击杀的小龙数
+opp_dragons,int64,100.0,9,0,对手击杀的小龙数
+elders,int64,100.0,6,0,本队远古龙数
+opp_elders,int64,100.0,6,0,对手远古龙数
+firstherald,bool,100.0,2,False,是否拿到第一个峡谷先锋
+heralds,int64,100.0,4,0,本队峡谷先锋数
+opp_heralds,int64,100.0,4,0,对手峡谷先锋数
+void_grubs,int64,100.0,7,0,本队虚空巢虫数
+opp_void_grubs,int64,100.0,7,0,对手虚空巢虫数
+firstbaron,bool,100.0,2,True,是否拿到第一条纳什男爵（大龙）
+barons,int64,100.0,8,1,本队大龙数
+opp_barons,int64,100.0,8,0,对手大龙数
+firsttower,bool,100.0,2,True,是否拿到第一座防御塔
+towers,int64,100.0,18,10,本队推掉的塔数
+opp_towers,int64,100.0,18,1,对手推掉的塔数
+firstmidtower,bool,100.0,2,True,是否拿下中路一塔
+firsttothreetowers,bool,100.0,2,True,是否率先推掉三座塔
+turretplates,int64,100.0,46,0,本队获得的塔皮数
+opp_turretplates,int64,100.0,46,0,对手获得的塔皮数
+inhibitors,int64,100.0,15,2,本队摧毁的水晶数
+opp_inhibitors,int64,100.0,15,0,对手摧毁的水晶数
+totalgold,int64,100.0,52929,59431,本队总经济
+earnedgold,int64,100.0,42135,39633,本队获得经济（不含初始金币与部分被动）
+earned_gpm,float64,100.0,75852,1235.96,分均获得经济
+dpm,float64,100.0,137691,2302.95,分均英雄伤害
+cspm,float64,100.0,2201,27.85,分均补刀（**该列在源数据中恒为 0，不可用**）
+vspm,float64,100.0,8384,0.0,分均视野得分（vision score per minute）
+goldat10,int64,100.0,7595,13851,10 分钟时本队总经济
+killsat10,int64,100.0,22,4,10 分钟时本队击杀
+deathsat10,int64,100.0,22,3,10 分钟时本队死亡
+golddiffat10,int64,100.0,9755,-119,10 分钟经济差（*LPL 2021–2025 该列为 0，源数据缺失*）
+xpdiffat10,int64,100.0,7433,-463,10 分钟经验差
+csdiffat10,int64,100.0,273,-4,10 分钟补刀差
+goldat15,int64,100.0,12371,22618,15 分钟时本队总经济
+killsat15,int64,100.0,34,5,15 分钟时本队击杀
+deathsat15,int64,100.0,34,3,15 分钟时本队死亡
+golddiffat15,int64,100.0,17395,1272,15 分钟经济差
+xpdiffat15,int64,100.0,13123,63,15 分钟经验差
+csdiffat15,int64,100.0,413,-23,15 分钟补刀差
+source_season,int64,100.0,13,2014,（源数据字段，含义见上游 Oracle's Elixir schema）

@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+# 二进制：不要做换行转换、不要算 diff
+*.gz   binary
+*.png  binary
+*.jpg  binary
+*.pdf  binary
+*.docx binary
+*.xlsx binary
+
+# 数据文件按 CSV 处理（大文件可用 git diff --stat）
+*.csv  text eol=lf
+
+# GitHub 语言统计：页面是文档性产物，避免把 HTML 占比算满
+index.html linguist-documentation

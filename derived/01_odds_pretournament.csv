@@ -1,0 +1,21 @@
+﻿team,region,decimal_odds,implied_prob,implied_prob_norm,rank
+Gen.G,LCK,3.0,0.3333,0.2401,1
+Hanwha Life Esports,LCK,4.5,0.2222,0.16,2
+Bilibili Gaming,LPL,5.5,0.1818,0.1309,3
+T1,LCK,5.5,0.1818,0.1309,3
+Anyone's Legend,LPL,12.0,0.0833,0.06,5
+Dplus KIA,LCK,12.0,0.0833,0.06,5
+Invictus Gaming,LPL,19.0,0.0526,0.0379,7
+G2 Esports,LEC,23.0,0.0435,0.0313,8
+Top Esports,LPL,23.0,0.0435,0.0313,8
+Team Liquid,LCS,29.0,0.0345,0.0248,10
+LYON,LCS,41.0,0.0244,0.0176,11
+Karmine Corp,LEC,51.0,0.0196,0.0141,12
+Movistar KOI,LEC,51.0,0.0196,0.0141,12
+Cloud9,LCS,61.0,0.0164,0.0118,14
+Los Grandes,CBLOL,101.0,0.0099,0.0071,15
+Team Secret Whales,VCS,101.0,0.0099,0.0071,15
+CTBC Flying Oyster,PCS,126.0,0.0079,0.0057,17
+FURIA,CBLOL,126.0,0.0079,0.0057,17
+LOUD,CBLOL,126.0,0.0079,0.0057,17
+MVK Esports,TCL,201.0,0.005,0.0036,20

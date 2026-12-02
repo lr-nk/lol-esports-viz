@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 数据来源与许可
+    url: https://chaincc.lol/free/data
+    about: 原始数据来自 ChainCC Open Data（CC BY 4.0）

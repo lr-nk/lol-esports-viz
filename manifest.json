@@ -1,0 +1,323 @@
+{
+ "name": "LoL pro match data 2014-2026",
+ "source": "ChainCC Open Data (https://chaincc.lol/free/data)",
+ "license": "CC BY 4.0",
+ "retrieved": "2026-12-02",
+ "seasons": [
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "totals": {
+  "team_rows": 206438,
+  "games": 103219,
+  "player_rows": 1032190
+ },
+ "files": [
+  {
+   "path": "NOTICE.txt",
+   "bytes": 693,
+   "sha256": "10ee1adcec89d1560a8ec834ef51391445fd111f62217a154dc0c50348defbf8"
+  },
+  {
+   "path": "README.md",
+   "bytes": 7761,
+   "sha256": "70843416b0a7adfce3fc9250601a84c1dde9e2c20eef6e109801c2ed833a2bed"
+  },
+  {
+   "path": "derived/01_odds_pretournament.csv",
+   "bytes": 830,
+   "sha256": "379164c86fcc1f4fc4d1bdbc5ba0eae158919dd46737f8197aedd904100ff0d1"
+  },
+  {
+   "path": "derived/02_odds_timeline.csv",
+   "bytes": 879,
+   "sha256": "006ca983bec50bf703cffd5c70b52b0f8b67074ebb43dd7a4f40336cb5a634e4"
+  },
+  {
+   "path": "derived/03_odds_final_market.csv",
+   "bytes": 178,
+   "sha256": "13432fd98c746dd5dec5caebceddacb910c29a994df8c2eecee9e1f8c5c8c193"
+  },
+  {
+   "path": "derived/04_s16_team_path.csv",
+   "bytes": 680,
+   "sha256": "cb0fa13ddaea99406c8560b6cdaeb27b781177893737b54f80765e6f20072085"
+  },
+  {
+   "path": "derived/05_objective_value.csv",
+   "bytes": 252,
+   "sha256": "6df3d724a95910d750b2f99481510fefe989e14f4f5db18d1b78cf4c54723d4d"
+  },
+  {
+   "path": "derived/06_s16_final_head_to_head.csv",
+   "bytes": 289,
+   "sha256": "b3ed9cb80f440c5622fea1ab84eb00633177d15ebc2a57503351222509ec858f"
+  },
+  {
+   "path": "derived/07_side_winrate.csv",
+   "bytes": 109,
+   "sha256": "a8e5ce4f88fbcd840e940b572a35fa6c335595d1df62cc1ac2fbb5507863cb59"
+  },
+  {
+   "path": "derived/08_draft_priority_long.csv",
+   "bytes": 10859,
+   "sha256": "860be8972a2b1f27ad44f2d1182cef93a9cb604bf4dd15f2c08a68841ea71b42"
+  },
+  {
+   "path": "derived/09_draft_priority_matrix_2026.csv",
+   "bytes": 1291,
+   "sha256": "e6e130ecfc1d7679e09ac99c944373b18839381812ac439481ebd06051e6fa04"
+  },
+  {
+   "path": "derived/10_region_playstyle_share.csv",
+   "bytes": 1253,
+   "sha256": "278582c06da092487a6830da9a2fbbf9560d71c93253548a021840a797e752fd"
+  },
+  {
+   "path": "derived/11_lpl_vs_lck_by_year.csv",
+   "bytes": 807,
+   "sha256": "5923e72a8298f614b8a6c53f8daff1a91317bc2f99bc62a225b36add5e8ca842"
+  },
+  {
+   "path": "derived/12_worlds_priority_by_year.csv",
+   "bytes": 1135,
+   "sha256": "370c7c6f05e573b9610b7272b4fb5b3542bf85d15ceb7b4efe77ff249ef8b0fc"
+  },
+  {
+   "path": "derived/13_champion_class.csv",
+   "bytes": 982,
+   "sha256": "a2419ed92c575cbbf0b08212371fd840c79900d2529c330c6686b6eff83350aa"
+  },
+  {
+   "path": "derived/14_region_fingerprint_radar.csv",
+   "bytes": 695,
+   "sha256": "0d48a436f1766d1277c0f00a35aea5e763003aaa466d20cc1d68b8e5676ec54e"
+  },
+  {
+   "path": "derived/15_objective_value_by_year.csv",
+   "bytes": 2611,
+   "sha256": "aa1030c1cc88ca1d9fae9e9efdf13344a4d53f42b86d38cfcda27f51552db092"
+  },
+  {
+   "path": "derived/16_objective_value_by_league_2026.csv",
+   "bytes": 2080,
+   "sha256": "baef0f18ef7aa1dde485d611bbc4c328993ed73ceb11a316d864f02d828e4c3d"
+  },
+  {
+   "path": "derived/17_objective_value_worlds_by_year.csv",
+   "bytes": 2462,
+   "sha256": "86d9f90e270ed6b2c8231c41929a63eba6ece6e2bafdb12423ac78fa7be132ed"
+  },
+  {
+   "path": "derived/18_region_style_yearly.csv",
+   "bytes": 3484,
+   "sha256": "b3cff042be2e30df942df3269b27b6f230a7876b9b46ae5965b561bf3cae5afd"
+  },
+  {
+   "path": "derived/19_anomaly_games.csv",
+   "bytes": 3178,
+   "sha256": "1eef4b165d270d72046b283b5deed16a18b9c16acf6066ab8a0614a7f2c45a84"
+  },
+  {
+   "path": "derived/20_coverage_by_year_league.csv",
+   "bytes": 23354,
+   "sha256": "e39370341b91aced6181626072041e585eeb3e20be26631e425a3f8bc0b5de86"
+  },
+  {
+   "path": "derived/21_patch_priority_2026.csv",
+   "bytes": 22652,
+   "sha256": "9d2bf03b096e20bc9693fccabbc70fe58b26f2822a2c89b717d8ad5cc7388110"
+  },
+  {
+   "path": "derived/结论.md",
+   "bytes": 14246,
+   "sha256": "7c9d0c19e855cf1bcd037ef4afec374adeea9040585ecce7286e3751e9f021de"
+  },
+  {
+   "path": "docs/DATA_DICTIONARY_players.csv",
+   "bytes": 3163,
+   "sha256": "22f1868c3dffdf76b531da2bb769693937680be4fdbd87a9dcb30314dd159cad"
+  },
+  {
+   "path": "docs/DATA_DICTIONARY_teams.csv",
+   "bytes": 4742,
+   "sha256": "8cfdfb60734d130ef0df646f6bab0065d4b8a8b9eff5cb15f7b298b5d0815615"
+  },
+  {
+   "path": "docs/数据速览.pdf",
+   "bytes": 451220,
+   "sha256": "619634faeb807ac826e9ab90289607866100bfa43be59fb55f939ee0669796b7"
+  },
+  {
+   "path": "raw/players/players-2014.csv.gz",
+   "bytes": 900862,
+   "sha256": "6f6a13898ea08c4094f7ca47d74f9723f8be2138ee21fb573ea81b881fcec7fc"
+  },
+  {
+   "path": "raw/players/players-2015.csv.gz",
+   "bytes": 1815375,
+   "sha256": "61b4e8903598480f7fb7e4c092e32a827a5dc4d8ed5f2a3e24f982a9f263a6cb"
+  },
+  {
+   "path": "raw/players/players-2016.csv.gz",
+   "bytes": 3995658,
+   "sha256": "c85529dd488edbf3535e5345a5058f6fdf59a6b646ec8137d49cf285f503e78c"
+  },
+  {
+   "path": "raw/players/players-2017.csv.gz",
+   "bytes": 5415740,
+   "sha256": "5ef47a2ebc435c3f27c88fc23ebc11ceaf536b8ae6c8ceae7c1d957fa8a0d3b9"
+  },
+  {
+   "path": "raw/players/players-2018.csv.gz",
+   "bytes": 6959759,
+   "sha256": "372eae0a326d9af8b70cd1a479186f540b6ad706b4663f10b3ad48785c6249f3"
+  },
+  {
+   "path": "raw/players/players-2019.csv.gz",
+   "bytes": 8920737,
+   "sha256": "63f6fc30b41031c328b5f3864171307d9a8ad5104c40cdf239d2a90733490b5c"
+  },
+  {
+   "path": "raw/players/players-2020.csv.gz",
+   "bytes": 10901747,
+   "sha256": "fa335bac58bed17fc071cdfeddcf8e6ee902e731ee5357ad112d0f7529561119"
+  },
+  {
+   "path": "raw/players/players-2021.csv.gz",
+   "bytes": 13339265,
+   "sha256": "205a3ef0b001c91f6ac3cdb569a4dbe06776ba8ab5a05a6df7f26c6986e1c9b7"
+  },
+  {
+   "path": "raw/players/players-2022.csv.gz",
+   "bytes": 13445429,
+   "sha256": "a221a181b8bcb167a7008e6a293b883ba45cbfad6e1abe2d45abae527d9dd6ef"
+  },
+  {
+   "path": "raw/players/players-2023.csv.gz",
+   "bytes": 11766331,
+   "sha256": "8303f8bc5708ab1b4da0956575fe2b217b1b43274e0e7f06f5a6cd0f6df70ed7"
+  },
+  {
+   "path": "raw/players/players-2024.csv.gz",
+   "bytes": 10920012,
+   "sha256": "35c92e02c96d69c946d20a106d67fe9506cc76d4a58fec91a66cb6c56e0f0594"
+  },
+  {
+   "path": "raw/players/players-2025.csv.gz",
+   "bytes": 10921331,
+   "sha256": "a6ef1a84215997b505c39b7320aa489c71aef7f8ddd4078ed40c66715b516622"
+  },
+  {
+   "path": "raw/players/players-2026.csv.gz",
+   "bytes": 11084582,
+   "sha256": "49a21d441280751e3bb43449760e93bf73017d2e9b061e1de386d6995d5510b7"
+  },
+  {
+   "path": "raw/teams/teams-2014.csv.gz",
+   "bytes": 169754,
+   "sha256": "a911eacf5666a9117fc5c9aac2cd444d796437fd5c68be309954194fc8504dca"
+  },
+  {
+   "path": "raw/teams/teams-2015.csv.gz",
+   "bytes": 359318,
+   "sha256": "4dd489141446f7bef34c40d7c3b8ca410900c109654f7209323db4b386ff584c"
+  },
+  {
+   "path": "raw/teams/teams-2016.csv.gz",
+   "bytes": 829650,
+   "sha256": "d1950281820faa2ed11cd1112a080695d413e93d46cf9b348478e53f8d191c94"
+  },
+  {
+   "path": "raw/teams/teams-2017.csv.gz",
+   "bytes": 1162556,
+   "sha256": "2e95d40362e575ee73af6f8032657fd39366cf075fd3c517765b06e76a5a74cc"
+  },
+  {
+   "path": "raw/teams/teams-2018.csv.gz",
+   "bytes": 1479928,
+   "sha256": "b4acd5af9779409464fa04251da614e55a514312a97a024bbb720573315442af"
+  },
+  {
+   "path": "raw/teams/teams-2019.csv.gz",
+   "bytes": 1891998,
+   "sha256": "dc2498d66d3ea0178cad50728ab3ee1d8086eb1856ab1d1ac2ca031a655fe54a"
+  },
+  {
+   "path": "raw/teams/teams-2020.csv.gz",
+   "bytes": 2321718,
+   "sha256": "25c95f971f507bfd9b040683fab8726adb0874f5c0aa81258dcf27fa92b64fac"
+  },
+  {
+   "path": "raw/teams/teams-2021.csv.gz",
+   "bytes": 2902618,
+   "sha256": "c7b1d01e2b1c9e64c11ca9a9056bdc03a4c9e5d29220c943e0d577836b89ebc8"
+  },
+  {
+   "path": "raw/teams/teams-2022.csv.gz",
+   "bytes": 3006651,
+   "sha256": "33898012d723d1ed9b5fc8d35ad34d274191efbfd7fc7c4c37a7089c9a026da4"
+  },
+  {
+   "path": "raw/teams/teams-2023.csv.gz",
+   "bytes": 2575588,
+   "sha256": "3ee56dc93ab865695b43ebbdc0b72d82c8fe14fe5c85f14c46c08721f866eb65"
+  },
+  {
+   "path": "raw/teams/teams-2024.csv.gz",
+   "bytes": 2367096,
+   "sha256": "9b348173d426c1dbb88224ea7b8ef6dfefddc4f45be39d1f138cbae990e5a8d6"
+  },
+  {
+   "path": "raw/teams/teams-2025.csv.gz",
+   "bytes": 2317297,
+   "sha256": "ec80756f4626510869ae0b7970ddb1812f1e9d7d8d37ab29685a2ce3a118094e"
+  },
+  {
+   "path": "raw/teams/teams-2026.csv.gz",
+   "bytes": 2315101,
+   "sha256": "4935ebebb31e1a2ccc99f499c0d50532151cee18db75cf95c50eb37f28c34ae2"
+  },
+  {
+   "path": "tidy/teams_all_2014-2026.csv.gz",
+   "bytes": 23248438,
+   "sha256": "6f09a814c5777c3d3a45e2909822acb71b663616fb59b109d32b59e3eacb4602"
+  },
+  {
+   "path": "tools/build_derived.py",
+   "bytes": 3049,
+   "sha256": "f6331ae857bbc5a4f99b5c160a68abe2925ac456dff672cd9dce3063433331b1"
+  },
+  {
+   "path": "tools/build_manifest.py",
+   "bytes": 6529,
+   "sha256": "212f8fd1acff68e96088a3088fcd917584edb85d98d4924dcbe6d7de3240e6c7"
+  },
+  {
+   "path": "tools/build_style.py",
+   "bytes": 2538,
+   "sha256": "b1ebd81ab6ff82268241a846fa7accdd6954136fe53ccee3989e3c78f1c75576"
+  },
+  {
+   "path": "tools/build_tidy.py",
+   "bytes": 6102,
+   "sha256": "669f7ef95b41eba5b0d8e77520e70fa9c3b58b386ece01b9c6f577d52bcdb40f"
+  },
+  {
+   "path": "tools/fetch_chaincc_full.py",
+   "bytes": 8421,
+   "sha256": "fcf6d1215fbcd375a2757a14af2328382b82fc1402bc6f560ff4963dcf4c6889"
+  }
+ ]
+}

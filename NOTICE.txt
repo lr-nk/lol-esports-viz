@@ -1,0 +1,14 @@
+LoL 职业比赛数据包 2014-2026
+================================
+
+数据来源：ChainCC Open Data — https://chaincc.lol/free/data
+原始来源：Oracle's Elixir 风格逐局记录，经 ChainCC 整理发布
+许可协议：Creative Commons Attribution 4.0 International (CC BY 4.0)
+          https://creativecommons.org/licenses/by/4.0/
+抓取日期：2026-12-02
+
+再分发或发表时请保留以下署名：
+  Data: ChainCC Open Data (https://chaincc.lol/free/data), CC BY 4.0.
+
+本包中的 derived/ 与 docs/ 为基于上述数据的再加工结果，同样按 CC BY 4.0 提供。
+新闻、赔率等第三方引文版权归原发布方所有，仅作事实性引用。
