@@ -23,8 +23,8 @@
 | **一套可直接算的数据包** | [`raw/`](raw) 13 赛季原始 CSV（teams + players）· [`tidy/`](tidy) 合并宽表 · [`derived/`](derived) 21 张结论表 · [`docs/`](docs) 字段字典 |
 | **一份 3 页结论** | [`assets/data-report.pdf`](assets/data-report.pdf)（含 4 分钟讲稿），可编辑版 `.docx` |
 
-**在线预览**：开启 GitHub Pages 后访问 `https://<你的用户名>.github.io/<仓库名>/`
-（Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`，目录 `/ (root)`，无需构建）
+**在线预览**：<https://lr-nk.github.io/lol-esports-viz/>
+（GitHub Pages 直接托管 `index.html`，无需构建。首次生效可能等 1–2 分钟）
 
 ---
 
@@ -47,15 +47,15 @@
 ### 1. 只看页面
 
 ```bash
-git clone https://github.com/<你的用户名>/<仓库名>.git
-cd <仓库名>
+git clone https://github.com/lr-nk/lol-esports-viz.git
+cd lol-esports-viz
 start index.html        # Windows；macOS 用 open，Linux 用 xdg-open
 ```
 
 不需要 npm、不需要联网、不需要起本地服务器。
 
 > 仓库带着 150 MB 原始数据。只想看页面的话用
-> `git clone --depth 1 --filter=blob:none --sparse <url>` 再 `git sparse-checkout set index.html assets derived` 即可只下几 MB。
+> `git clone --depth 1 --filter=blob:none --sparse https://github.com/lr-nk/lol-esports-viz.git` 再 `git sparse-checkout set index.html assets derived` 即可只下几 MB。
 
 ### 2. 用数据
 
